@@ -1,0 +1,26 @@
+[Unit]
+Description=ChainWatch Discord Blockchain and P2Pool Monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=YOUR_LINUX_USER
+WorkingDirectory=/opt/chainwatch-discord
+ExecStart=/opt/chainwatch-discord/.venv/bin/python /opt/chainwatch-discord/chainwatch.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+Environment=CHAINWATCH_CONFIG=/opt/chainwatch-discord/config.yml
+# Keeps state.json in /var/lib/chainwatch (survives upgrades, writable under ProtectSystem=strict)
+StateDirectory=chainwatch
+Environment=CHAINWATCH_STATE=/var/lib/chainwatch/state.json
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

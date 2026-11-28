@@ -1,0 +1,89 @@
+# ChainWatch v2.1 configuration
+poll_interval: 15          # seconds between node checks (minimum 5)
+failure_threshold: 3       # consecutive failures before an "unavailable" alert
+
+# ---------------------------------------------------------------- coin nodes
+# Bitcoin-style JSON-RPC. All three are off by default: enable what you run.
+coins:
+  - name: Litecoin
+    symbol: LTC
+    enabled: false
+    rpc_url: http://127.0.0.1:9332
+    rpc_user: CHANGE_ME
+    rpc_password: CHANGE_ME
+    # rpc_cookie: ~/.litecoin/.cookie     # use instead of user/password
+    webhook: https://discord.com/api/webhooks/CHANGE_ME
+    block_explorer: https://litecoinspace.org/block   # "<url>/<height>" is linked; remove if wrong for your explorer
+    events:
+      new_blocks: true
+      difficulty_changes: true
+      difficulty_change_pct: 5        # only alert when difficulty moves this many % (0 = every change)
+      large_transactions: false
+      large_tx_threshold: 1000        # total output value, in coin units
+      max_catchup_blocks: 5
+
+  - name: Dogecoin
+    symbol: DOGE
+    enabled: false
+    rpc_url: http://127.0.0.1:22555
+    rpc_user: CHANGE_ME
+    rpc_password: CHANGE_ME
+    webhook: https://discord.com/api/webhooks/CHANGE_ME
+    block_explorer: https://blockchair.com/dogecoin/block
+    events:
+      new_blocks: true
+      difficulty_changes: true
+      difficulty_change_pct: 5
+      large_transactions: false
+      large_tx_threshold: 100000
+      max_catchup_blocks: 5
+
+  - name: Dingo
+    symbol: DINGO
+    enabled: false
+    rpc_url: http://127.0.0.1:9998      # verify the RPC port for your node
+    rpc_user: CHANGE_ME
+    rpc_password: CHANGE_ME
+    webhook: https://discord.com/api/webhooks/CHANGE_ME
+    events:
+      new_blocks: true
+      difficulty_changes: true
+
+# ---------------------------------------------------------------- P2Pool
+p2pools:
+  - name: AUS P2Pool
+    enabled: true
+    webhook: https://discord.com/api/webhooks/CHANGE_ME
+    api_url: http://139.84.198.41:2016     # base URL of the P2Pool web/API server
+    symbol: AUS                            # parent coin, used when printing amounts
+    preset: v36                            # v36 = your merged-mining fork | classic = original p2pool | custom = define everything
+    poll_seconds: 30                       # how often events and watches are checked
+    stats_interval_minutes: 15             # periodic stats post; 0 disables
+    http_timeout: 10
+
+    # The v36 preset already provides all of this. Override only what you want to change.
+    # Verify/adapt with:  python chainwatch.py --check     (or --probe URL to explore an unknown API)
+    #
+    # Events: alert on NEW items. First poll is a silent baseline. Set to false to disable.
+    #   blocks         /recent_blocks            new pool blocks (number, miner, payout, luck, hash)
+    #   warnings       /local_stats  .warnings   new node warnings
+    #   announcements  /version_signaling        new authority announcements
+    # events:
+    #   warnings: false
+    #   blocks:
+    #     max_alerts_per_poll: 10
+    #
+    # Watches: alert when a value changes, or crosses a threshold (and again when it recovers).
+    # Default watches: version transition status, active share type, whale governor, outgoing peers < 1.
+    # Setting `watches:` REPLACES the default list:
+    # watches:
+    #   - {path: /local_stats, field: peers.outgoing, label: Outgoing peers, format: number, alert_below: 1, emoji: "🔌"}
+    #   - {path: /global_stats, field: pool_stale_prop, label: Pool stale rate, format: percent, alert_above: 0.25}
+    #   - {path: /version_signaling, field: status, label: Version transition status}
+    #
+    # stats_sources: replaces the preset's stats list entirely (path is relative to api_url)
+    #   - path: /global_stats
+    #     fields:
+    #       - {label: Pool hashrate, path: pool_hash_rate, format: hashrate}
+    # formats: raw | hashrate | sum_hashrate | percent (fraction x100) | pct (already %) | number | count |
+    #          duration | timestamp | bool | miner | coin:SYM | satoshi:SYM (integer base units / 1e8)
